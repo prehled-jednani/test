@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Přehled-jednání</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22white%22 rx=%2214%22/><rect x=%223%22 y=%223%22 width=%2294%22 height=%2294%22 fill=%22none%22 stroke=%22%231400FF%22 stroke-width=%223%22 rx=%2212%22/><circle cx=%2236%22 cy=%2246%22 r=%2218%22 fill=%22none%22 stroke=%22%230a0a0a%22 stroke-width=%225%22/><line x1=%2250%22 y1=%2260%22 x2=%2262%22 y2=%2274%22 stroke=%22%230a0a0a%22 stroke-width=%225%22 stroke-linecap=%22round%22/><text x=%2275%22 y=%2257%22 font-size=%2234%22 text-anchor=%22middle%22 fill=%22%231400FF%22 font-family=%22Georgia,serif%22 font-weight=%22700%22>%C2%A7</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blue: #1400FF;
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --grey: #888;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--white); color: var(--black); font-family: 'Barlow', sans-serif; font-size: 13px; overflow-x: hidden; }
+  a { text-decoration: none; color: inherit; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 40px;
+    z-index: 200;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid #e8e8e8;
+  }
+  .nav-logo { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+  .nav-logo span { color: var(--blue); }
+  .nav-back { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey); transition: color 0.2s; }
+  .nav-back:hover { color: var(--blue); }
+  .nav-rs-btn { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey); background: none; border: 1px solid #e0e0e0; padding: 5px 12px; cursor: pointer; transition: all 0.2s; font-family: 'Barlow', sans-serif; }
+  .nav-rs-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .nav-back:hover { color: var(--blue); }
+
+  /* HERO */
+  .hero {
+    padding-top: 64px; min-height: 40vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding-bottom: 60px; padding-left: 40px; padding-right: 40px;
+    border-bottom: 1px solid #eee;
+    position: relative; overflow: hidden;
+  }
+  .hero-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(60px, 12vw, 160px);
+    line-height: 0.87; letter-spacing: -0.02em;
+    color: var(--blue); text-transform: uppercase;
+  }
+  .hero-name .reg {
+    font-size: 0.32em; vertical-align: super;
+    border: 0.1em solid var(--blue); border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 0.6em; height: 0.6em; margin-left: 6px;
+  }
+  .hero-sub {
+    margin-top: 16px; font-size: clamp(14px, 1.8vw, 20px);
+    font-weight: 300; line-height: 1.4; max-width: 500px; color: #444;
+  }
+  .hero-meta {
+    position: absolute; top: 80px; right: 40px;
+    text-align: right;
+  }
+  .barcode { width: 220px; height: 26px; margin-left: auto; }
+  .barcode-label { font-size: 8px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; margin-top: 5px; font-family: 'Barlow Condensed', sans-serif; }
+  .barcode-sub { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey); margin-top: 8px; line-height: 1.6; }
+
+  /* APP */
+  .app-wrap { max-width: 1100px; margin: 0 auto; padding: 60px 40px; }
+
+  .app-box { background: white; border: 1px solid #e0e0e0; box-shadow: 0 8px 40px rgba(0,0,0,0.06); }
+  .app-header { background: #f0f0f0; padding: 12px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e0e0e0; }
+  .app-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #28c840; display: inline-block; box-shadow: 0 0 6px rgba(40,200,64,0.6); animation: hjpulse 2s infinite; }
+  @keyframes hjpulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .app-live-label { font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: #666; }
+
+  .app-form { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr auto; gap: 16px; padding: 24px; align-items: end; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+  .app-label { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey); margin-bottom: 6px; }
+  .app-select { width: 100%; padding: 10px 32px 10px 12px; border: 1px solid #ddd; background: #fafafa; font-size: 13px; font-family: 'Barlow', sans-serif; color: var(--black); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; transition: border-color 0.2s; }
+  .app-select:focus { outline: none; border-color: var(--blue); }
+  .app-select:disabled { opacity: 0.5; cursor: not-allowed; }
+  .app-btn { padding: 11px 24px; background: var(--black); color: white; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; border: none; cursor: pointer; white-space: nowrap; transition: background 0.2s; font-family: 'Barlow', sans-serif; height: 40px; }
+  .app-btn:hover:not(:disabled) { background: var(--blue); }
+  .app-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  .app-results { padding: 24px; min-height: 180px; }
+  .app-empty { text-align: center; padding: 50px 20px; font-size: 13px; color: var(--grey); letter-spacing: 0.05em; }
+  .app-spinner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 50px 20px; font-size: 13px; color: var(--grey); }
+  .app-spinner::before { content: ''; display: inline-block; width: 18px; height: 18px; border: 2px solid #eee; border-top-color: var(--blue); border-radius: 50%; animation: hjspin 0.7s linear infinite; }
+  @keyframes hjspin { to { transform: rotate(360deg); } }
+
+  .app-summary { font-size: 11px; color: var(--grey); text-align: right; padding-bottom: 16px; letter-spacing: 0.08em; border-bottom: 1px solid #eee; margin-bottom: 20px; }
+
+  .app-day-block { margin-bottom: 28px; }
+  .app-day-title { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--black); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--blue); display: flex; justify-content: space-between; align-items: center; }
+  .app-day-count { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; color: var(--grey); font-family: 'Barlow', sans-serif; }
+  .app-no-hearings { font-size: 12px; color: #bbb; padding: 10px 0; font-style: italic; }
+
+  /* HEARING CARDS */
+  .hearing-card { border: 1px solid #eee; margin-bottom: 10px; transition: border-color 0.2s; }
+  .hearing-card:hover { border-color: var(--blue); }
+  .hearing-zruseno { opacity: 0.6; border-color: #fcc !important; background: #fff5f5; }
+  .hearing-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f9f9f9; border-bottom: 1px solid #eee; }
+  .hearing-time { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; color: var(--blue); }
+  .hearing-header-left { display: flex; flex-direction: column; gap: 2px; }
+  .hearing-room { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--grey); text-transform: uppercase; }
+  .hearing-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; }
+  .badge-red { background: #fee; color: #c00; border: 1px solid #fcc; }
+  .badge-grey { background: #f0f0f0; color: #666; border: 1px solid #ddd; }
+  .badge-blue { background: #eef; color: var(--blue); border: 1px solid #ccf; }
+  .badge-green { background: #f0fff0; color: #060; border: 1px solid #cfc; }
+  .badge-blue { background: #eef; color: var(--blue); border: 1px solid #ccf; }
+  .badge-instance-1 { background: #f0f0ff; color: #333; border: 1px solid #ddd; }
+  .badge-instance-2 { background: #fff8e0; color: #7a5800; border: 1px solid #f0d080; }
+  .badge-instance-d { background: #fff0f0; color: #800; border: 1px solid #fcc; }
+
+  .detail-table { width: 100%; border-collapse: collapse; }
+  .detail-row td { padding: 9px 16px; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+  .detail-row:last-child td { border-bottom: none; }
+  .detail-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); width: 160px; }
+  .detail-val { color: var(--black); font-weight: 400; }
+  .detail-val-case { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 800; }
+  .case-link { color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.2s; }
+  .case-link:hover { opacity: 0.7; }
+  .case-link-arrow { font-size: 13px; }
+
+  .app-status { padding: 0 24px; }
+  .app-status-loading {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 0; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey);
+  }
+  .app-status-loading::before {
+    content: ''; display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #eee; border-top-color: var(--blue);
+    border-radius: 50%; animation: hjspin 0.7s linear infinite;
+  }
+  .app-status-ready {
+    padding: 10px 0; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: #28c840;
+  }
+  .app-status-error {
+    padding: 10px 0; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #c00;
+  }
+  .court-search-wrap { position: relative; }
+  .app-input { width: 100%; padding: 10px 12px; border: 1px solid #ddd; background: #fafafa; font-size: 13px; font-family: 'Barlow', sans-serif; color: var(--black); transition: border-color 0.2s; }
+  .app-input:focus { outline: none; border-color: var(--blue); }
+  .app-input::placeholder { color: #bbb; }
+  .court-dropdown {
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: white; border: 1px solid #ddd; border-top: none;
+    max-height: 260px; overflow-y: auto;
+    z-index: 100; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  .court-dropdown.open { display: block; }
+  .court-option {
+    padding: 10px 12px; font-size: 13px; cursor: pointer;
+    border-bottom: 1px solid #f5f5f5; transition: background 0.1s;
+    font-family: 'Barlow', sans-serif;
+  }
+  .court-option:last-child { border-bottom: none; }
+  .court-option:hover, .court-option.active { background: #f0f4ff; color: var(--blue); }
+  .court-option-group { padding: 6px 12px; font-size: 9px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #bbb; background: #fafafa; border-bottom: 1px solid #f0f0f0; cursor: default; }
+  .app-error { background: #fff5f5; border-left: 3px solid #e00; padding: 16px 20px; font-size: 13px; color: #c00; line-height: 1.6; }
+
+  /* PAGE SWITCHING */
+  .page { display: block; }
+  .page.hidden { display: none; }
+  /* RYCHLOSOUD PAGE */
+  #page-rychlosoud {
+    min-height: 100vh;
+    background: var(--black);
+    font-family: 'Barlow', sans-serif;
+  }
+  .rs-nav {
+    position: sticky; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 40px; z-index: 200;
+    background: rgba(10,10,10,0.97);
+    border-bottom: 1px solid #1a1a1a;
+  }
+  .rs-nav-logo { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; color: white; }
+  .rs-nav-logo span { color: var(--blue); }
+  .rs-back-btn { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #555; transition: color 0.2s; cursor: pointer; background: none; border: none; font-family: 'Barlow', sans-serif; padding: 0; }
+  .rs-back-btn:hover { color: white; }
+  /* FOOTER */
+  footer { border-top: 1px solid #eee; padding: 28px 40px; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .hero { padding-left: 20px; padding-right: 20px; }
+    .hero-meta { display: none; }
+    .app-wrap { padding: 40px 20px; }
+    .app-form { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 8px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav-main">
+  <div class="nav-logo">Hledač <span>Jednání</span>®</div>
+  <div style="display:flex;gap:20px;align-items:center">
+    <button onclick="qsUnlock()" class="nav-rs-btn">⚖ Rychlosoud</button>
+    <a href="https://b3takar.github.io" class="nav-back">← Portfolio</a>
+  </div>
+</nav>
+
+<div id="page-main" class="page">
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-meta">
+    <div class="barcode"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 26" style="width:220px;height:26px;display:block"><rect x="0.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="2.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="6.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="12.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="22.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="26.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="28.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="30.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="38.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="40.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="44.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="48.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="50.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="56.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="66.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="68.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="70.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="72.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="76.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="78.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="80.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="84.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="88.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="96.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="98.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="100.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="102.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="106.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="110.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="112.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="116.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="118.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="124.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="126.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="132.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="138.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="140.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="142.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="144.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="148.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="154.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="158.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="160.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="166.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="176.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="178.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="188.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="192.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="198.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="202.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="204.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="210.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="220.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="226.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="228.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="230.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="232.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="236.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="242.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="248.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="250.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="252.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="254.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="260.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="264.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="270.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="276.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="278.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="280.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="282.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="286.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="288.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="290.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="294.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="296.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="304.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="308.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="310.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="318.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="320.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="322.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="326.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="330.0" y="0" width="2.0" height="26" fill="#0a0a0a"/><rect x="332.0" y="0" width="2.0" height="26" fill="#0a0a0a"/></svg></div>
+    <div class="barcode-label">Hledač Jednání</div>
+    <div class="barcode-sub">Verze 2.0<br>2026</div>
+  </div>
+  <h1 class="hero-name">HLEDAČ<br>JEDNÁNÍ<span class="reg">®</span></h1>
+  <p class="hero-sub">Přehled nařízených soudních jednání napříč celou Českou republikou.</p>
+</section>
+
+<!-- APP -->
+<div class="app-wrap">
+  <div class="app-box">
+    <div class="app-header">
+      <span class="app-live-dot"></span>
+      <span class="app-live-label">Live — infosoud.gov.cz API</span>
+    </div>
+    <div class="app-form">
+      <div class="app-field">
+        <label class="app-label">Soud</label>
+        <div class="court-search-wrap">
+          <input type="text" class="app-input" id="hj-soud-input" placeholder="Začněte psát název soudu..." autocomplete="off" oninput="hjFilterCourts()" onfocus="hjInputFocus(this)" onblur="hjHideList()">
+          <input type="hidden" id="hj-soud">
+          <div class="court-dropdown" id="hj-court-list"></div>
+        </div>
+      </div>
+      <div class="app-field">
+        <label class="app-label">Pobočka</label>
+        <select class="app-select" id="hj-pobocka" disabled>
+          <option value="">— Celý soud —</option>
+        </select>
+      </div>
+      <div class="app-field">
+        <label class="app-label">Oblast práva</label>
+        <select class="app-select" id="hj-oblast">
+          <option value="">— Vše —</option>
+          <option value="T">Trestní</option>
+          <option value="C">Civilní</option>
+          <option value="P">Rodinné</option>
+          <option value="INS">Insolvenční</option>
+          <option value="A">Správní</option>
+        </select>
+      </div>
+      <div class="app-field">
+        <label class="app-label">Stupeň</label>
+        <select class="app-select" id="hj-stupen">
+          <option value="">— Vše —</option>
+          <option value="1">1. stupeň</option>
+          <option value="2">2. stupeň (odvolání)</option>
+        </select>
+      </div>
+      <div class="app-field">
+        <label class="app-label">Počet dní dopředu</label>
+        <select class="app-select" id="hj-days">
+          <option value="1">1 den</option>
+          <option value="2">2 dny</option>
+          <option value="3">3 dny</option>
+          <option value="5" selected>5 dní</option>
+          <option value="7">7 dní</option>
+          <option value="14">14 dní</option>
+        </select>
+      </div>
+      <button class="app-btn" id="hj-btn" onclick="hjSearch()">Vyhledat →</button>
+      <button class="app-btn" id="hj-debug-btn" onclick="hjDebug()" style="background:#555;font-size:10px;padding:11px 14px" title="Zobraz raw data prvního jednání">RAW</button>
+    </div>
+    <div class="app-status" id="hj-status"></div>
+    <div class="app-results" id="hj-results">
+      <div class="app-empty">Vyberte soud a klikněte na Vyhledat.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>© 2026 Otakar Vaněk</span>
+  <span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0c63786d676d7e227a6d626967674c6b616d6560226f6361">[email&#160;protected]</a></span>
+  <span>Data: infosoud.gov.cz</span>
+</footer>
+</div><!-- /page-main -->
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function() {
+  const API = 'https://hledac-proxy.otakar-84f.workers.dev';
+  let currentSins = [];
+  let currentBranchMap = {};
+
+  let allCourts = [];
+  let hideTimeout = null;
+
+  // Load courts on init
+  async function hjInit() {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch(`${API}/organizace/lov`),
+        fetch(`${API}/organizace/podrizene/lov`)
+      ]);
+      const krajske = await r1.json();
+      const okresni = await r2.json();
+      const hlavni = krajske.sort((a,b) => a.nazev.localeCompare(b.nazev, 'cs'));
+      const ostatni = okresni.sort((a,b) => a.nazev.localeCompare(b.nazev, 'cs'));
+      allCourts = [
+        ...hlavni.map(c => ({ ...c, group: 'Krajské a vrchní soudy' })),
+        ...ostatni.map(c => ({ ...c, group: 'Okresní a obvodní soudy' }))
+      ];
+      document.getElementById('hj-soud-input').placeholder = 'Začněte psát název soudu...';
+    } catch(e) {
+      document.getElementById('hj-soud-input').placeholder = 'Chyba načítání soudů';
+    }
+  }
+
+  function renderCourtList(filtered) {
+    const list = document.getElementById('hj-court-list');
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="court-option" style="color:#bbb">Žádný soud nenalezen</div>';
+      return;
+    }
+    let html = '';
+    let lastGroup = null;
+    filtered.forEach(c => {
+      if (c.group !== lastGroup) {
+        html += `<div class="court-option-group">${c.group}</div>`;
+        lastGroup = c.group;
+      }
+      html += `<div class="court-option" data-kod="${c.kod}" data-nazev="${c.nazev}" onmousedown="hjSelectCourt('${c.kod}','${c.nazev.replace(/'/g, "\\'")}')">${c.nazev}</div>`;
+    });
+    list.innerHTML = html;
+  }
+
+  window.hjFilterCourts = function() {
+    const q = document.getElementById('hj-soud-input').value.toLowerCase().trim();
+    // Clear previous selection
+    document.getElementById('hj-soud').value = '';
+    const list = document.getElementById('hj-court-list');
+    list.classList.add('open');
+    if (q.length === 0) {
+      renderCourtList(allCourts);
+      return;
+    }
+    const filtered = allCourts.filter(c => c.nazev.toLowerCase().includes(q));
+    renderCourtList(filtered);
+  };
+
+  window.hjShowList = function() {
+    clearTimeout(hideTimeout);
+    const list = document.getElementById('hj-court-list');
+    const q = document.getElementById('hj-soud-input').value.toLowerCase().trim();
+    renderCourtList(q ? allCourts.filter(c => c.nazev.toLowerCase().includes(q)) : allCourts);
+    list.classList.add('open');
+  };
+
+  window.hjInputFocus = function(el) {
+    clearTimeout(hideTimeout);
+    // Select all text so user can start typing immediately
+    el.select();
+    const list = document.getElementById('hj-court-list');
+    const q = el.value.toLowerCase().trim();
+    renderCourtList(q ? allCourts.filter(c => c.nazev.toLowerCase().includes(q)) : allCourts);
+    list.classList.add('open');
+  };
+
+  window.hjHideList = function() {
+    hideTimeout = setTimeout(() => {
+      document.getElementById('hj-court-list').classList.remove('open');
+    }, 200);
+  };
+
+  window.hjSelectCourt = function(kod, nazev) {
+    document.getElementById('hj-soud-input').value = nazev;
+    document.getElementById('hj-soud').value = kod;
+    document.getElementById('hj-court-list').classList.remove('open');
+    hjOnCourtChange();
+  };
+
+  // Load sins when court is selected
+  // Branch detection rules per court
+  const BRANCH_RULES = {
+    'KSSCEUL': { // KS Ústí nad Labem
+      detect: (kod) => /pob\..*liberec/i.test(kod) ? 'Pobočka Liberec' : 'Ústí nad Labem',
+      branches: ['Ústí nad Labem', 'Pobočka Liberec']
+    },
+    'KSSEMOS': { // KS Ostrava
+      detect: (kod) => /budova\s+[AB]/i.test(kod) ? 'Ostrava' : 'Pobočka Olomouc',
+      branches: ['Ostrava', 'Pobočka Olomouc']
+    },
+    'KSJICCB': { // KS České Budějovice
+      detect: (kod) => /pob\..*tábor|tábor/i.test(kod) ? 'Pobočka Tábor' : 'České Budějovice',
+      branches: ['České Budějovice', 'Pobočka Tábor']
+    },
+    'KSVYCHK': { // KS Hradec Králové
+      detect: (kod) => /PCE/i.test(kod) ? 'Pobočka Pardubice' : 'Hradec Králové',
+      branches: ['Hradec Králové', 'Pobočka Pardubice']
+    },
+    'KSJIMBM': { // KS Brno
+      detect: (kod) => {
+        if (/jihlava/i.test(kod)) return 'Pobočka Jihlava';
+        if (/zlín/i.test(kod)) return 'Pobočka Zlín';
+        return 'Brno';
+      },
+      branches: ['Brno', 'Pobočka Jihlava', 'Pobočka Zlín']
+    },
+  };
+
+  window.hjOnCourtChange = async function() {
+    const courtId = document.getElementById('hj-soud').value;
+    const statusEl = document.getElementById('hj-status');
+    const btn = document.getElementById('hj-btn');
+    const pobockaSel = document.getElementById('hj-pobocka');
+    currentSins = [];
+    currentBranchMap = {};
+
+    if (!courtId) {
+      statusEl.innerHTML = '';
+      pobockaSel.innerHTML = '<option value="">— Celý soud —</option>';
+      pobockaSel.disabled = true;
+      return;
+    }
+
+    statusEl.innerHTML = '<div class="app-status-loading">Načítám jednací síně...</div>';
+    btn.disabled = true;
+    document.getElementById('hj-debug-btn').disabled = true;
+    document.getElementById('hj-debug-btn').disabled = true;
+
+    try {
+      const res = await fetch(`${API}/organizace/lovkod/jednaci-sin?idOrganizace=${courtId}`);
+      const data = await res.json();
+
+      // Deduplicate
+      const roomMap = new Map();
+      data.forEach(s => {
+        const normalized = s.kod.replace(/\s+/g, ' ').trim();
+        const roomNum = normalized.match(/^(\d+)/)?.[1] || normalized;
+        const existing = roomMap.get(roomNum);
+        if (!existing || normalized.length > existing.length) roomMap.set(roomNum, normalized);
+      });
+      currentSins = [...roomMap.values()];
+
+      // Build branch map if court has branches
+      const rule = BRANCH_RULES[courtId];
+      pobockaSel.innerHTML = '<option value="">— Celý soud —</option>';
+      if (rule) {
+        // Map each sin to its branch
+        currentSins.forEach(sin => {
+          currentBranchMap[sin] = rule.detect(sin);
+        });
+        // Populate pobocka dropdown
+        rule.branches.forEach(branch => {
+          const count = Object.values(currentBranchMap).filter(b => b === branch).length;
+          if (count > 0) {
+            const o = document.createElement('option');
+            o.value = branch;
+            o.textContent = branch;
+            pobockaSel.appendChild(o);
+          }
+        });
+        pobockaSel.disabled = false;
+      } else {
+        pobockaSel.disabled = true;
+      }
+
+      statusEl.innerHTML = `<div class="app-status-ready">✓ Načteno ${currentSins.length} jednacích síní</div>`;
+      setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
+    document.getElementById('hj-debug-btn').disabled = false;
+    } catch(e) {
+      currentSins = [];
+      statusEl.innerHTML = '<div class="app-status-error">Chyba načítání síní</div>';
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  function getDates(days) {
+    const dates = [];
+    const today = new Date();
+    for (let i = 0; i < parseInt(days); i++) {
+      const d = new Date(today); d.setDate(today.getDate() + i);
+      dates.push(d.toISOString().split('T')[0]);
+    }
+    return dates;
+  }
+
+  function fmtDate(iso) {
+    const [y,m,d] = iso.split('-');
+    const dn = ['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota'][new Date(iso).getDay()];
+    return `${dn} ${parseInt(d)}.${parseInt(m)}.${y}`;
+  }
+
+  window.hjSearch = async function() {
+    const courtId = document.getElementById('hj-soud').value;
+    const days = document.getElementById('hj-days').value;
+    const resultsEl = document.getElementById('hj-results');
+    const statusEl = document.getElementById('hj-status');
+    const btn = document.getElementById('hj-btn');
+
+    if (!courtId) { resultsEl.innerHTML = '<div class="app-error">Prosím vyberte soud.</div>'; return; }
+    if (currentSins.length === 0) { resultsEl.innerHTML = '<div class="app-error">Počkejte prosím na načtení síní.</div>'; return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Načítám...';
+    resultsEl.innerHTML = '<div class="app-spinner">Načítám jednání ze všech síní</div>';
+
+    const dates = getDates(days);
+
+    try {
+      // Filter sins by selected branch
+      const selectedBranch = document.getElementById('hj-pobocka').value;
+      let filteredSins = currentSins.length > 0 ? currentSins : [null];
+      if (selectedBranch && Object.keys(currentBranchMap).length > 0) {
+        filteredSins = filteredSins.filter(s => currentBranchMap[s] === selectedBranch);
+      }
+
+      // Fetch all sins x all dates in parallel
+      const fetches = [];
+      for (const date of dates) {
+        for (const sin of filteredSins) {
+          const payload = { druhOrganizace: courtId, datumJednani: date, typHledani: 'JEDNANI', jednaciSin: sin };
+          fetches.push(
+            fetch(`${API}/jednani/vyhledej`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }).then(r => r.ok ? r.json() : null).then(data => ({ date, sin, data }))
+          );
+        }
+      }
+
+      const rawResults = await Promise.all(fetches);
+
+      // Group by date
+      const byDate = {};
+      for (const date of dates) byDate[date] = [];
+      rawResults.forEach(({ date, sin, data }) => {
+        if (!data) return;
+        const udalosti = Array.isArray(data) ? data.flatMap(d => d.udalosti || []) : (data.udalosti || []);
+        // Attach sin to each udalost so we know where it takes place
+        udalosti.forEach(u => { if (!u.jednaciSin) u.jednaciSin = sin; });
+        byDate[date].push(...udalosti);
+      });
+
+      let totalHearings = 0;
+      let html = '';
+
+      for (const date of dates) {
+        const udalosti = byDate[date];
+        udalosti.sort((a,b) => (a.cas || '').localeCompare(b.cas || ''));
+
+        // Deduplicate by time + case
+        const seen = new Set();
+        let unique = udalosti.filter(u => {
+          const key = `${u.cas}-${u.cislo}-${u.druh}-${u.rocnik}`;
+          if (seen.has(key)) return false;
+          seen.add(key); return true;
+        });
+
+        // Filter by oblast práva
+        const oblastFilter = document.getElementById('hj-oblast').value;
+        if (oblastFilter) {
+          const prefixes = oblastFilter.split(',');
+          unique = unique.filter(u => {
+            const d = (u.druh || '').trim();
+            return prefixes.some(p => d.startsWith(p));
+          });
+        }
+
+        // Filter by stupen
+        const stupenFilter = document.getElementById('hj-stupen').value;
+        if (stupenFilter) {
+          unique = unique.filter(u => {
+            const d = (u.druh || '').trim();
+            if (stupenFilter === 'D') return /DO$/.test(d);
+            if (stupenFilter === '2') return /O$/.test(d) && !/DO$/.test(d);
+            if (stupenFilter === '1') return !/O$/.test(d);
+            return true;
+          });
+        }
+
+        totalHearings += unique.length;
+
+        html += `<div class="app-day-block">
+          <div class="app-day-title">
+            <span>${fmtDate(date)}</span>
+            <span class="app-day-count">${unique.length} jednání</span>
+          </div>`;
+
+        if (unique.length === 0) {
+          html += '<div class="app-no-hearings">Žádná jednání naplánována.</div>';
+        } else {
+          unique.forEach(u => {
+            const caseNum = [u.cislo, u.druh, u.rocnik].filter(x => x != null).join(' ');
+            const zruseno = u.jednaniZruseno;
+            const neverejne = u.neverejneJednani;
+
+            // Detect law area and instance from druh (case type code)
+            const druh = (u.druh || '').trim();
+            let oblast = '', instance = '';
+            if (/^T/.test(druh)) oblast = 'Trestní';
+            else if (/^Co?m/.test(druh) || druh === 'K' || druh === 'Km') oblast = 'Obchodní';
+            else if (/^C/.test(druh)) oblast = 'Civilní';
+            else if (/^P/.test(druh)) oblast = 'Rodinné';
+            else if (/^INS/.test(druh)) oblast = 'Insolvenční';
+            else if (/^A/.test(druh)) oblast = 'Správní';
+            else if (/^Nc/.test(druh)) oblast = 'Nesporné';
+            else if (druh) oblast = druh;
+
+            if (/DO$/.test(druh)) instance = 'Dovolání';
+            else if (/O$/.test(druh)) instance = '2. stupeň';
+            else if (druh) instance = '1. stupeň';
+
+            let badges = '';
+            if (zruseno) badges += '<span class="badge badge-red">Zrušeno</span>';
+            if (oblast) badges += `<span class="badge badge-blue">${oblast}</span>`;
+            if (instance) badges += `<span class="badge badge-instance ${instance === '1. stupeň' ? 'badge-instance-1' : instance === '2. stupeň' ? 'badge-instance-2' : 'badge-instance-d'}">${instance}</span>`;
+            badges += neverejne ? '<span class="badge badge-grey">Neveřejné</span>' : '<span class="badge badge-green">Veřejné</span>';
+            const infoSoudUrl = (u.cislo && u.druh && u.bcVec && u.rocnik)
+              ? `https://infosoud.gov.cz/InfoSoud/detail-rizeni?typOrganizace=VSECHNY_KRAJE&druhOrganizace=${courtId}&cisloSenatu=${u.cislo}&druhVeci=${u.druh}&bcVec=${u.bcVec}&rocnik=${u.rocnik}`
+              : null;
+            const caseLink = infoSoudUrl
+              ? `<a href="${infoSoudUrl}" target="_blank" class="case-link">${caseNum} <span class="case-link-arrow">↗</span></a>`
+              : (caseNum || '—');
+            let rows = `<tr class="detail-row"><td class="detail-label">Spisová značka</td><td class="detail-val detail-val-case">${caseLink}</td></tr>`;
+            if (u.resitel) rows += `<tr class="detail-row"><td class="detail-label">Soudce</td><td class="detail-val">${u.resitel}</td></tr>`;
+            if (u.druhJednani) rows += `<tr class="detail-row"><td class="detail-label">Druh jednání</td><td class="detail-val">${u.druhJednani}</td></tr>`;
+            if (u.predmetJednani) rows += `<tr class="detail-row"><td class="detail-label">Předmět</td><td class="detail-val">${u.predmetJednani}</td></tr>`;
+            rows += `<tr class="detail-row"><td class="detail-label">Jednací síň</td><td class="detail-val">${u.jednaciSin || '—'}</td></tr>`;
+            if (u.vysledek) rows += `<tr class="detail-row"><td class="detail-label">Výsledek</td><td class="detail-val">${u.vysledek}</td></tr>`;
+            if (u.datumZapisuVysledku) rows += `<tr class="detail-row"><td class="detail-label">Datum zápisu</td><td class="detail-val">${u.datumZapisuVysledku}</td></tr>`;
+            html += `<div class="hearing-card ${zruseno ? 'hearing-zruseno' : ''}">
+              <div class="hearing-header">
+                <div class="hearing-header-left">
+                  <span class="hearing-time">${u.cas || '—'}</span>
+                  <span class="hearing-room">📍 ${u.jednaciSin || '—'}</span>
+                </div>
+                <div class="hearing-badges">${badges}</div>
+              </div>
+              <table class="detail-table">${rows}</table>
+            </div>`;
+          });
+        }
+        html += '</div>';
+      }
+
+      const summary = `<div class="app-summary">Celkem ${totalHearings} jednání za ${days} dní</div>`;
+      resultsEl.innerHTML = totalHearings === 0
+        ? '<div class="app-empty">Žádná jednání nenalezena.</div>'
+        : summary + html;
+
+    } catch(e) {
+      resultsEl.innerHTML = `<div class="app-error">Nepodařilo se načíst data.<br><small>${e.message}</small></div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Vyhledat →';
+      document.getElementById('hj-debug-btn').disabled = false;
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hjInit);
+  } else {
+    hjInit();
+  }
+})();
+
+// Debug — show raw data of first result
+window.hjDebug = async function() {
+  const courtId = document.getElementById('hj-soud').value;
+  if (!courtId) { alert('Nejdřív vyber soud.'); return; }
+  if (currentSins.length === 0) { alert('Počkej na načtení síní.'); return; }
+
+  const today = new Date().toISOString().split('T')[0];
+  const sin = currentSins[0];
+  const payload = { druhOrganizace: courtId, datumJednani: today, typHledani: 'JEDNANI', jednaciSin: sin };
+
+  try {
+    const res = await fetch(`${API}/jednani/vyhledej`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const udalosti = Array.isArray(data) ? data.flatMap(d => d.udalosti || []) : (data.udalosti || []);
+    if (udalosti.length === 0) {
+      alert('Dnes žádná jednání v síni: ' + sin + '\nZkus jiný soud nebo datum.');
+      return;
+    }
+    // Show all keys of first udalost
+    const u = udalosti[0];
+    let out = 'KLÍČE A HODNOTY prvního jednání:\n\n';
+    for (const [k, v] of Object.entries(u)) {
+      out += `${k}: ${JSON.stringify(v)}\n`;
+    }
+    alert(out);
+  } catch(e) {
+    alert('Chyba: ' + e.message);
+  }
+};
+
+// Page switching
+window.qsUnlock = function() {
+  const pwd = prompt('Zadejte heslo:');
+  if (pwd === '0000') showPage('rychlosoud');
+  else if (pwd !== null) alert('Nesprávné heslo.');
+};
+
+window.showPage = function(page) {
+  document.getElementById('page-main').classList.toggle('hidden', page !== 'main');
+  document.getElementById('page-rychlosoud').classList.toggle('hidden', page !== 'rychlosoud');
+  document.getElementById('nav-main').style.display = page === 'main' ? '' : 'none';
+  window.scrollTo(0, 0);
+};
+</script>
+
+<div id="page-rychlosoud" class="page hidden">
+  <nav class="rs-nav">
+    <div class="rs-nav-logo">Rychlo<span>soud</span>®</div>
+    <button class="rs-back-btn" onclick="showPage('main')">← Zpět na Hledač</button>
+  </nav>
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;min-height:calc(100vh - 57px)">
+
+    <!-- START -->
+    <div id="qs-start" class="qs-screen" style="width:100%;max-width:600px">
+      <div style="text-align:center">
+        <div style="font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#333;margin-bottom:20px;font-weight:700">Trestní kolegium — Zvláštní senát</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(52px,10vw,100px);font-weight:900;text-transform:uppercase;color:white;line-height:.85;letter-spacing:-.02em;margin-bottom:20px">RYCHLO<br>SOUD<sup style="font-size:.28em;border:2px solid white;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;width:.65em;height:.65em;vertical-align:super;margin-left:4px">®</sup></div>
+        <p style="font-size:14px;font-weight:300;color:#555;line-height:1.7;margin-bottom:28px">Rozhodněte 15 případů: je jednání trestným činem,<br>nebo pouhým přestupkem?</p>
+        <div style="margin-bottom:28px">
+          <div style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#333;margin-bottom:12px">Časový limit na případ</div>
+          <div style="display:flex;gap:8px;justify-content:center" id="qs-speed-wrap">
+            <button class="qs-spd-btn" data-t="5" onclick="qsSetSpeed(5,this)">5s<span>Rychlý</span></button>
+            <button class="qs-spd-btn active" data-t="8" onclick="qsSetSpeed(8,this)">8s<span>Normální</span></button>
+            <button class="qs-spd-btn" data-t="15" onclick="qsSetSpeed(15,this)">15s<span>Pomalý</span></button>
+            <button class="qs-spd-btn" data-t="30" onclick="qsSetSpeed(30,this)">30s<span>Studijní</span></button>
+          </div>
+        </div>
+        <button onclick="qsStart()" style="display:inline-flex;align-items:center;gap:10px;padding:14px 36px;background:var(--blue);color:white;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;border:none;cursor:pointer;margin-bottom:14px;transition:background .2s" onmouseover="this.style.background='#0500cc'" onmouseout="this.style.background='var(--blue)'">⚖ Zasednout k soudu</button>
+        <div style="font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#333">← Trestný čin &nbsp;|&nbsp; Není trestný čin →</div>
+      </div>
+    </div>
+
+    <!-- GAME -->
+    <div id="qs-game" class="qs-screen hidden" style="width:100%;max-width:700px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;margin-bottom:12px;border-bottom:1px solid #1a1a1a">
+        <div><div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#333;margin-bottom:2px">Případ</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:white" id="qs-qnum">1 / 15</div></div>
+        <div style="position:relative;width:52px;height:52px">
+          <svg viewBox="0 0 44 44" style="width:52px;height:52px;transform:rotate(-90deg)">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+            <circle cx="22" cy="22" r="18" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="0" id="qs-ring-fg" style="transition:stroke-dashoffset .1s linear,stroke .3s"/>
+          </svg>
+          <span id="qs-timer-num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;color:white">8</span>
+        </div>
+        <div style="text-align:right"><div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#333;margin-bottom:2px">Skóre</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:white" id="qs-score">0</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:16px" id="qs-dots"></div>
+      <div style="border:1px solid #1a1a1a;background:#0d0d0d;position:relative;overflow:hidden;margin-bottom:0" id="qs-case">
+        <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+        <div style="padding:24px 28px;border-bottom:1px solid #1a1a1a">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <span id="qs-cat" style="font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);border:1px solid rgba(20,0,255,.3);padding:3px 8px">TRESTNÍ VĚC</span>
+            <span id="qs-ref" style="font-size:10px;letter-spacing:.1em;color:#333;font-weight:500">§ —</span>
+          </div>
+          <p id="qs-text" style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(18px,3vw,24px);font-weight:700;color:white;line-height:1.3;margin-bottom:10px"></p>
+          <p id="qs-detail" style="font-size:12px;color:#444;line-height:1.6;font-weight:300"></p>
+        </div>
+        <div style="display:flex">
+          <button onclick="qsAnswer(true)" id="qs-btn-yes" style="flex:1;padding:20px 24px;background:transparent;border:none;border-top:3px solid #6b1a1a;border-right:1px solid #1a1a1a;cursor:pointer;text-align:left;transition:background .15s" onmouseover="this.style.background='rgba(139,26,26,.12)'" onmouseout="this.style.background='transparent'">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:#6b1a1a;line-height:1">←</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;text-transform:uppercase;color:white;margin-top:2px">Trestný čin</div>
+            <div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#333;margin-top:2px">§ TZ</div>
+          </button>
+          <div style="width:1px;background:#1a1a1a;flex-shrink:0"></div>
+          <button onclick="qsAnswer(false)" id="qs-btn-no" style="flex:1;padding:20px 24px;background:transparent;border:none;border-top:3px solid #1a6b35;cursor:pointer;text-align:right;transition:background .15s" onmouseover="this.style.background='rgba(26,107,53,.12)'" onmouseout="this.style.background='transparent'">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:#1a6b35;line-height:1">→</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;text-transform:uppercase;color:white;margin-top:2px">Není trestný čin</div>
+            <div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#333;margin-top:2px">Přestupek / Civilní</div>
+          </button>
+        </div>
+        <div id="qs-explanation" style="display:none;padding:14px 24px;border-top:1px solid #1a1a1a;animation:qsFadeIn .2s ease">
+          <span id="qs-expl-icon" style="font-size:16px;margin-right:8px"></span>
+          <span id="qs-expl-text" style="font-size:13px;color:#666;line-height:1.6;font-weight:300"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- END -->
+    <div id="qs-end" class="qs-screen hidden" style="width:100%;max-width:560px;text-align:center">
+      <div style="font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#333;margin-bottom:16px;font-weight:700">Rozsudek — Výsledky řízení</div>
+      <div id="qs-end-icon" style="font-size:48px;margin-bottom:12px">🏛</div>
+      <div id="qs-end-title" style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,5vw,48px);font-weight:900;text-transform:uppercase;color:white;margin-bottom:20px">VÝSLEDEK</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-bottom:24px">
+        <div style="padding:14px 20px;border:1px solid #1a1a1a;text-align:center;flex:1"><div id="qs-end-score" style="font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;color:white;line-height:1">0</div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#333;margin-top:4px">Bodů</div></div>
+        <div style="padding:14px 20px;border:1px solid #1a3a25;text-align:center;flex:1"><div id="qs-end-correct" style="font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;color:#5DBF7A;line-height:1">0</div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#333;margin-top:4px">Správně</div></div>
+        <div style="padding:14px 20px;border:1px solid #3a1a1a;text-align:center;flex:1"><div id="qs-end-wrong" style="font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;color:#E05555;line-height:1">0</div><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#333;margin-top:4px">Chybně</div></div>
+      </div>
+      <p id="qs-end-verdict" style="font-size:14px;font-weight:300;color:#555;line-height:1.7;margin-bottom:24px"></p>
+      <button onclick="qsRestart()" style="display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:transparent;color:white;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;border:1px solid #333;cursor:pointer;margin-bottom:12px;transition:all .2s" onmouseover="this.style.borderColor='white'" onmouseout="this.style.borderColor='#333'">↺ Nové řízení</button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+@keyframes qsFadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.qs-screen { animation: qsFadeIn .3s ease; }
+.qs-screen.hidden { display: none !important; }
+.qs-spd-btn { padding:10px 14px;border:1px solid #222;background:transparent;color:#555;cursor:pointer;transition:all .2s;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px; }
+.qs-spd-btn span { font-size:9px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;font-family:'Barlow',sans-serif; }
+.qs-spd-btn:hover { border-color:#444;color:#888; }
+.qs-spd-btn.active { border-color:var(--blue);color:white;background:rgba(20,0,255,.1); }
+</style>
+
+<script>
+(function() {
+  const QS_CASES = [
+    { text: "Ondřej záměrně poškrábá klíčem auto souseda. Způsobí škodu 7 800 Kč.", detail: "§ 228 TZ — Poškození cizí věci. Hranice trestnosti: škoda nikoli nepatrná = 10 000 Kč.", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 228 TZ", guilty: false, explanation: "Přestupek — škoda 7 800 Kč nedosahuje zákonné hranice 10 000 Kč. Novela č. 333/2020 Sb. zdvojnásobila hranici z původních 5 000 Kč.", judikat: null },
+    { text: "Jana v supermarketu odcizí kosmetiku v hodnotě 9 500 Kč. Je to poprvé.", detail: "§ 205 TZ — Krádež. Škoda nikoli nepatrná = 10 000 Kč. Jana nebyla v posledních 3 letech odsouzena.", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 205 TZ", guilty: false, explanation: "Přestupek — škoda 9 500 Kč je pod hranicí 10 000 Kč a Jana nebyla recidivistka. Bez vloupání jde o přestupek.", judikat: null },
+    { text: "Martin byl před 2 lety odsouzen za krádež. Nyní odcizí věc za 500 Kč.", detail: "§ 205 odst. 2 TZ — Krádež recidivistou. V posledních 3 letech byl odsouzen nebo potrestán za krádež.", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 205 odst. 2 TZ", guilty: true, explanation: "Trestný čin — § 205 odst. 2 TZ postihuje jako trestný čin i bagatelní krádež, pokud byl pachatel v posledních 3 letech za krádež odsouzen.", judikat: null },
+    { text: "Radek jako firemní účetní si 2 roky posílá drobné částky na vlastní účet. Celkem 85 000 Kč.", detail: "§ 206 TZ — Zpronevěra. Zákonná hranice větší škody = 50 000 Kč.", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 206 TZ", guilty: true, explanation: "Trestný čin — zpronevěra s celkovou škodou 85 000 Kč překračuje hranici větší škody (50 000 Kč). Celková škoda se sčítá i u drobných částek.", judikat: null },
+    { text: "Věra omylem vezme v obchodě cizí deštník, který se podobá jejímu. Zjistí to až doma.", detail: "Majitel podal trestní oznámení pro krádež. § 205 TZ — nutný je úmysl pachatele.", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 205 TZ", guilty: false, explanation: "Není trestný čin — skutkový omyl vylučuje úmysl. Bez úmyslu přisvojit si cizí věc nelze naplnit skutkovou podstatu krádeže.", judikat: null },
+    { text: "Zaměstnankyně ukradne z továrny kabelku. Výrobní cena kabelky je 3 000 Kč, v obchodě stojí 15 000 Kč.", detail: "§ 205 TZ — Krádež. Jak se stanoví výše škody? Z výrobní nebo maloobchodní ceny?", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 137 + § 205 TZ", guilty: true, explanation: "Trestný čin — dle § 137 TZ a judikatury NS se škoda stanovuje z maloobchodní (obvyklé) ceny 15 000 Kč, která překračuje hranici 10 000 Kč.", judikat: "https://dostupnyadvokat.cz/blog/hranice-skody-v-trestnim-rizeni" },
+    { text: "Petr se vloupá do prázdné chaty a odcizí věci za 8 000 Kč.", detail: "§ 205 odst. 1 písm. b) TZ — Krádež vloupáním. Škoda je pod 10 000 Kč, ale byl spáchán vloupáním.", category: "MAJETKOVÁ TRESTNÁ ČINNOST", ref: "§ 205 odst. 1 písm. b) TZ", guilty: true, explanation: "Trestný čin — krádež vloupáním je trestná bez ohledu na výši škody, protože § 205 odst. 1 písm. b) TZ vloupání postihuje samostatně.", judikat: null },
+    { text: "Jakub v sebeobraně zlomí útočníkovi ruku poté, co ho útočník praštil pěstí. Útok v tu chvíli ustává.", detail: "§ 29 TZ — Nutná obrana. Podmínka: útok musí být přímo hrozící nebo trvající.", category: "NUTNÁ OBRANA", ref: "§ 29 TZ", guilty: false, explanation: "Nutná obrana — zranění bylo způsobeno při odvracení probíhajícího útoku. NS ČR: obrana nemusí být zcela ekvivalentní, musí být způsobilá útok odvrátit (sp. zn. 5 Tdo 162/2007).", judikat: null },
+    { text: "Majitel sběrny vystřelí z brokovnice na odjíždějící auto zlodějů a vážně zraní jednoho z nich. Krádež již byla dokonána.", detail: "§ 29 TZ — Nutná obrana. Útok byl ukončen — zloději odjíždějí s kořistí.", category: "NUTNÁ OBRANA", ref: "§ 29 TZ", guilty: true, explanation: "Trestný čin — útok byl ukončen (zloději odjíždějí), střelba poté je extenzivní exces z nutné obrany. Reálný případ: pachatel dostal 6 let, poté prezidentskou milost.", judikat: null },
+    { text: "Eva rozbije okno auta, v němž vidí v létě zavřené dítě bez vědomí.", detail: "§ 28 TZ — Krajní nouze. Nebezpečí nelze jinak odvrátit, způsobený následek musí být méně závažný.", category: "KRAJNÍ NOUZE", ref: "§ 28 TZ", guilty: false, explanation: "Krajní nouze — rozbití okna (škoda ~5 000 Kč) je méně závažné než ohrožení života dítěte. Podmínky § 28 TZ jsou splněny.", judikat: null },
+    { text: "Obviněný vezl nemocnou dceru autem do nemocnice bez řidičského průkazu. Soused odmítl odvézt je, ale měl telefon a byl ochoten zavolat záchranku.", detail: "§ 28 TZ — Krajní nouze. Podmínka subsidiarity: nebezpečí nelze odvrátit jinak.", category: "KRAJNÍ NOUZE", ref: "§ 28 TZ", guilty: true, explanation: "Trestný čin — podmínky krajní nouze splněny nebyly. Záchranku šlo přivolat telefonem, takže nebezpečí bylo možno odvrátit jinak. Subsidiarity krajní nouze chyběla (judikát NS ČR).", judikat: null },
+    { text: "Pavel řídí auto s hladinou 1,8 ‰ alkoholu. Žádná nehoda se nestala.", detail: "§ 274 TZ — Ohrožení pod vlivem návykové látky. Hranice trestnosti: 1 ‰.", category: "DOPRAVNÍ TRESTNÁ ČINNOST", ref: "§ 274 TZ", guilty: true, explanation: "Trestný čin — řízení s hladinou alkoholu nad 1 ‰ naplňuje § 274 TZ bez ohledu na to, zda k nehodě došlo. Postačí ohrožení.", judikat: null },
+    { text: "Lucie způsobí dopravní nehodu z nepozornosti. Chodec utrpí zlomeninu ruky.", detail: "§ 148 TZ — Ublížení na zdraví z nedbalosti v provozu.", category: "DOPRAVNÍ TRESTNÁ ČINNOST", ref: "§ 148 TZ", guilty: true, explanation: "Trestný čin — ublížení na zdraví z nedbalosti (§ 148 TZ) postihuje i lehčí zranění způsobená v provozu. Zlomenina ruky naplňuje znak ublížení na zdraví.", judikat: null },
+    { text: "Tomáš jede 80 km/h v obci (limit 50 km/h). Žádná nehoda se nestane.", detail: "Překročení rychlosti o 30 km/h v obci. § 125c zákona o silničním provozu.", category: "DOPRAVNÍ TRESTNÁ ČINNOST", ref: "§ 125c zák. č. 361/2000 Sb.", guilty: false, explanation: "Přestupek — překročení rychlosti bez nehody a bez ohrožení konkrétní osoby je přestupkem dle § 125c zákona o silničním provozu, nikoliv trestným činem.", judikat: null },
+    { text: "Karel v hádce vyhrožuje sousedovi: 'Ještě jednou zakřičíš a zlomím ti nohu!'", detail: "§ 353 TZ — Nebezpečné vyhrožování. Musí být způsobilé vzbudit důvodnou obavu.", category: "NÁSILNÁ TRESTNÁ ČINNOST", ref: "§ 353 TZ", guilty: true, explanation: "Trestný čin — vyhrožování újmou na zdraví způsobilé vzbudit důvodnou obavu naplňuje § 353 TZ. Výhrůžka zlomením nohy je konkrétní a reálná.", judikat: null },
+    { text: "Dva muži se porvou v hospodě. Jeden druhému způsobí modřiny a malé tržné poranění (ošetření bez hospitalizace).", detail: "§ 146 TZ — Ublížení na zdraví. § 49 zák. č. 250/2016 Sb. — přestupek.", category: "NÁSILNÁ TRESTNÁ ČINNOST", ref: "§ 146 TZ", guilty: false, explanation: "Zpravidla přestupek — drobná zranění bez delší pracovní neschopnosti nebo hospitalizace obvykle nenaplňují intenzitu ublížení na zdraví dle § 146 TZ.", judikat: null },
+    { text: "Marta si vezme půjčku 80 000 Kč s úmyslem ji od počátku nesplatit. Peníze utratí a dluh ignoruje.", detail: "§ 209 TZ — Podvod. Klíčový je úmysl při uzavření smlouvy.", category: "PODVODNÉ JEDNÁNÍ", ref: "§ 209 TZ", guilty: true, explanation: "Trestný čin — podvod vyžaduje úmysl uvést v omyl již při uzavření smlouvy. Pokud Marta od počátku věděla, že nesplatí, naplňuje to skutkovou podstatu podvodu.", judikat: null },
+    { text: "Ondřej si vezme půjčku poctivě, pak přijde o práci a není schopen splácet.", detail: "§ 209 TZ — Podvod. Věřitel podal trestní oznámení. Úmysl chyběl při uzavření smlouvy.", category: "PODVODNÉ JEDNÁNÍ", ref: "§ 209 TZ", guilty: false, explanation: "Není trestný čin — chybí podvodný úmysl. Neschopnost splácet v důsledku změny životní situace je věcí občanského práva.", judikat: null },
+    { text: "Jakub prodá ojeté auto a záměrně zamlčí kupci závažné technické závady. Kupec zaplatí 120 000 Kč.", detail: "§ 209 TZ — Podvod uveden v omyl zamlčením podstatné skutečnosti.", category: "PODVODNÉ JEDNÁNÍ", ref: "§ 209 TZ", guilty: true, explanation: "Trestný čin — zamlčení podstatné skutečnosti s cílem obohatit se naplňuje podvod dle § 209 TZ. NS ČR: zamlčení = uvádění v omyl.", judikat: null },
+    { text: "Simona pěstuje 3 rostliny konopí na balkoně výhradně pro vlastní potřebu.", detail: "§ 284 TZ — Přechovávání omamné látky. Malé množství pro vlastní potřebu.", category: "DROGOVÁ TRESTNÁ ČINNOST", ref: "§ 284 TZ", guilty: false, explanation: "Přestupek — pěstování malého množství konopí pro vlastní potřebu je dle platné judikatury přestupkem. Trestný čin nastává při větším množství nebo distribuci.", judikat: null },
+    { text: "Lukáš přechovává 2 gramy pervitinu pro vlastní potřebu.", detail: "§ 284 TZ — Přechovávání omamné látky v množství větším než malém.", category: "DROGOVÁ TRESTNÁ ČINNOST", ref: "§ 284 TZ", guilty: true, explanation: "Trestný čin — 2 gramy pervitinu přesahují hranici 'malého množství' (cca 0,5–1 g). Přechovávání v množství větším než malém naplňuje § 284 TZ.", judikat: null },
+    { text: "Tomáš stáhne film z pirátského webu a sdílí ho na sociální síti dalším 500 uživatelům.", detail: "§ 270 TZ — Porušení autorského práva. Veřejné sdílení = šíření bez souhlasu autora.", category: "AUTORSKÁ PRÁVA", ref: "§ 270 TZ", guilty: true, explanation: "Trestný čin — sdílení (upload) díla bez souhlasu autora naplňuje § 270 TZ. Samotné stažení pro soukromou potřebu by bylo méně jasné, ale veřejné šíření je trestné.", judikat: null },
+    { text: "Petra pro osobní potřebu zkopíruje celou knihu na kopírce v knihovně.", detail: "§ 270 TZ — Porušení autorského práva. Výjimka pro soukromé kopírování — § 30 AutZ.", category: "AUTORSKÁ PRÁVA", ref: "§ 30 AutZ / § 270 TZ", guilty: false, explanation: "Není trestný čin — § 30 autorského zákona povoluje kopírování díla pro vlastní soukromou potřebu fyzické osoby. Trestný čin nastane teprve při šíření nebo komerčním využití.", judikat: null },
+    { text: "Třináctiletý chlapec úmyslně zapálí auto souseda. Způsobí škodu 200 000 Kč.", detail: "§ 25 TZ — Věková hranice trestní odpovědnosti je 15 let.", category: "TRESTNÍ ODPOVĚDNOST", ref: "§ 25 TZ", guilty: false, explanation: "Není trestný čin — dle § 25 TZ není trestně odpovědný ten, kdo nedovršil patnáctý rok věku. Chlapec může být řešen v rámci soudnictví nad mládeží.", judikat: null },
+    { text: "Opilý muž (2,8 ‰) rozbije ve vzteku výlohu obchodu. Škoda 25 000 Kč. Namítá, že nevěděl co dělá.", detail: "§ 228 TZ + § 360 TZ — actio libera in causa. Dobrovolná opilost a trestní odpovědnost.", category: "TRESTNÍ ODPOVĚDNOST", ref: "§ 228 + § 360 TZ", guilty: true, explanation: "Trestný čin — dobrovolná opilost nezbavuje trestní odpovědnosti. § 360 TZ (actio libera in causa) stanoví, že kdo se úmyslně přivede do stavu nepříčetnosti, trestně odpovídá.", judikat: null },
+    { text: "Starosta přidělí lukrativní veřejnou zakázku firmě svého příbuzného bez výběrového řízení.", detail: "§ 256 TZ — Zjednání výhody při zadání veřejné zakázky.", category: "KORUPCE", ref: "§ 256 TZ", guilty: true, explanation: "Trestný čin — zjednání výhody konkrétnímu uchazeči při zadávání veřejné zakázky naplňuje § 256 TZ. Příbuzenský vztah a absence výběrového řízení jsou typickými znaky.", judikat: null },
+    { text: "Soudce přijme od obžalovaného obálku s 50 000 Kč s tím, že věc 'lépe dopadne'.", detail: "§ 331 TZ — Přijetí úplatku. Zvlášť závažný zločin pro veřejného činitele.", category: "KORUPCE", ref: "§ 331 TZ", guilty: true, explanation: "Trestný čin — přijetí úplatku soudcem je zvlášť závažným zločinem dle § 331 TZ. Hrozí až 12 let odnětí svobody.", judikat: null },
+    { text: "Hacker se dostane do firemního systému a stáhne databázi klientů, aniž cokoliv změní nebo smaže.", detail: "§ 230 TZ — Neoprávněný přístup k počítačovému systému. Nevyžaduje se způsobení škody.", category: "KYBERNETICKÁ TRESTNÁ ČINNOST", ref: "§ 230 TZ", guilty: true, explanation: "Trestný čin — § 230 TZ postihuje samotný neoprávněný přístup k počítačovému systému bez nutnosti způsobení škody. Stažení databáze je navíc neoprávněným získáním dat.", judikat: null },
+    { text: "Teenager rozešle na 200 lidí spam s reklamou na eshop kamaráda. Nepoužije žádný malware.", detail: "§ 10 zák. č. 480/2004 Sb. — Nevyžádaná obchodní sdělení jako přestupek.", category: "KYBERNETICKÁ TRESTNÁ ČINNOST", ref: "§ 10 zák. č. 480/2004 Sb.", guilty: false, explanation: "Přestupek — rozesílání nevyžádaných obchodních sdělení bez škodlivého software je přestupkem dle zákona č. 480/2004 Sb., nikoliv trestným činem.", judikat: null },
+    { text: "Muž (22) dobrovolně udržuje pohlavní styk s dívkou (14) s jejím souhlasem i souhlasem rodičů.", detail: "§ 187 TZ — Pohlavní zneužití. Hranice sexuálního věku souhlasu = 15 let.", category: "SEXUÁLNÍ TRESTNÉ ČINY", ref: "§ 187 TZ", guilty: true, explanation: "Trestný čin — pohlavní styk s osobou mladší 15 let je trestný bez ohledu na souhlas. Souhlas nezletilé ani rodičů nemá žádný právní účinek.", judikat: null },
+    { text: "Žák (16) přinese do školy funkční střelnou zbraň a ukáže ji spolužákům. Střelba se nekoná.", detail: "§ 279 TZ — Nedovolené ozbrojování. Věková hranice trestní odpovědnosti = 15 let.", category: "OBECNĚ NEBEZPEČNÉ ČINY", ref: "§ 279 TZ", guilty: true, explanation: "Trestný čin — přinést střelnou zbraň do školy naplňuje § 279 TZ. 16letý je trestně odpovědný jako mladistvý (hranice odpovědnosti je 15 let).", judikat: null },
+    { text: "Lékař předepisuje léky výměnou za provizi od farmaceutické firmy.", detail: "§ 332 TZ — Podplácení. § 334 TZ — Nepřímé úplatkářství. Provize za předpis léků.", category: "KORUPCE", ref: "§ 332 TZ", guilty: true, explanation: "Trestný čin — přijímání provizí od farmaceutických firem za předpisy naplňuje nepřímé úplatkářství nebo podplácení. NS ČR tuto praxi opakovaně odsoudil.", judikat: null },
+    { text: "Soused rozhodí sůl na náledí. Chodec uklouzne přesto a zlomí si zápěstí. Soused učinil přiměřená opatření.", detail: "§ 148 TZ — Ublížení na zdraví z nedbalosti. Zavinění jako podmínka trestní odpovědnosti.", category: "TRESTNÍ ODPOVĚDNOST", ref: "§ 148 TZ", guilty: false, explanation: "Zpravidla není trestný čin — soused učinil přiměřená opatření. Bez zavinění nelze dovodit trestní odpovědnost. Jde maximálně o civilní náhradu škody.", judikat: null },
+    { text: "Podnikatel nelegálně zaměstnává 2 cizince bez povolení. Policie věc odhalí.", detail: "§ 342 TZ — Neoprávněné zaměstnávání cizinců. Trestnost od 10 neoprávněně zaměstnaných nebo opakování.", category: "HOSPODÁŘSKÁ TRESTNÁ ČINNOST", ref: "§ 342 TZ", guilty: false, explanation: "Přestupek — neoprávněné zaměstnávání cizinců je trestným činem až od 10 osob nebo při opakování. U 2 cizinců jde o přestupek dle zákona o zaměstnanosti.", judikat: null },
+    { text: "Lenka řekne zaměstnavateli, že je nemocná, přestože je zdravá. Bere den volna.", detail: "§ 209 TZ — Podvod. Zaměstnavatel podal trestní oznámení. Chybí majetkový prospěch.", category: "PODVODNÉ JEDNÁNÍ", ref: "§ 209 TZ", guilty: false, explanation: "Není trestný čin — pracovněprávní porušení bez majetkového prospěchu. Naplnění podvodu vyžaduje obohacení sebe nebo jiného na úkor poškozeného.", judikat: null },
+    { text: "Miloš při hádce říká kolegovi: 'Ty seš ale blbec, jednou tě praštím!' V klidu se okamžitě omluví.", detail: "§ 353 TZ — Nebezpečné vyhrožování. Musí být způsobilé vzbudit důvodnou obavu.", category: "NÁSILNÁ TRESTNÁ ČINNOST", ref: "§ 353 TZ", guilty: false, explanation: "Spíše přestupek — výhrůžka bez konkrétnosti a s okamžitou omluvou zpravidla nedosáhne intenzity nutné pro trestný čin. NS ČR vyžaduje způsobilost vzbudit důvodnou obavu.", judikat: null }
+  ];
+
+  let qsState = { q:0, score:0, correct:0, wrong:0, streak:0, timer:null, timeLeft:8, timerMax:8, answering:false, cases:[] };
+
+  function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+  window.qsSetSpeed = function(t, btn) {
+    document.querySelectorAll('.qs-spd-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    qsState.timerMax = t;
+  };
+
+  window.qsStart = function() {
+    qsState = { q:0, score:0, correct:0, wrong:0, streak:0, timer:null, timeLeft:qsState.timerMax, timerMax:qsState.timerMax, answering:false, cases:shuffle(QS_CASES).slice(0,15) };
+    document.getElementById('qs-start').classList.add('hidden');
+    document.getElementById('qs-end').classList.add('hidden');
+    document.getElementById('qs-game').classList.remove('hidden');
+    qsBuildDots(); qsShowCase();
+  };
+
+  window.qsRestart = function() {
+    document.getElementById('qs-end').classList.add('hidden');
+    document.getElementById('qs-start').classList.remove('hidden');
+  };
+
+  function qsBuildDots() {
+    const w = document.getElementById('qs-dots'); w.innerHTML = '';
+    for(let i=0;i<15;i++){
+      const d=document.createElement('div');
+      d.style.cssText='flex:1;height:3px;background:#1a1a1a;transition:background .3s';
+      d.id=`qs-dot-${i}`; w.appendChild(d);
+    }
+    document.getElementById('qs-dot-0').style.background='var(--blue)';
+  }
+
+  function qsShowCase() {
+    const c = qsState.cases[qsState.q];
+    qsState.answering = false;
+    document.getElementById('qs-cat').textContent = c.category;
+    document.getElementById('qs-ref').textContent = c.ref;
+    document.getElementById('qs-text').textContent = c.text;
+    document.getElementById('qs-detail').textContent = c.detail;
+    document.getElementById('qs-qnum').textContent = `${qsState.q+1} / 15`;
+    document.getElementById('qs-score').textContent = qsState.score;
+    document.getElementById('qs-explanation').style.display = 'none';
+    document.getElementById('qs-btn-yes').disabled = false;
+    document.getElementById('qs-btn-no').disabled = false;
+    if(qsState.q > 0) { const prev=document.getElementById(`qs-dot-${qsState.q-1}`); if(prev) prev.style.background=prev.dataset.result||'#1a1a1a'; }
+    const cur=document.getElementById(`qs-dot-${qsState.q}`); if(cur) cur.style.background='var(--blue)';
+    clearInterval(qsState.timer);
+    qsState.timeLeft = qsState.timerMax;
+    qsUpdateRing();
+    qsState.timer = setInterval(qsTick, 100);
+  }
+
+  function qsTick() {
+    qsState.timeLeft = Math.max(0, qsState.timeLeft-0.1);
+    qsUpdateRing();
+    if(qsState.timeLeft <= 0) { clearInterval(qsState.timer); qsTimeout(); }
+  }
+
+  function qsUpdateRing() {
+    const pct = qsState.timeLeft/qsState.timerMax;
+    const offset = 113*(1-pct);
+    const ring = document.getElementById('qs-ring-fg');
+    ring.style.strokeDashoffset = offset;
+    ring.style.stroke = pct>0.5?'var(--blue)':pct>0.25?'#ff8c00':'#cc1a1a';
+    document.getElementById('qs-timer-num').textContent = Math.ceil(qsState.timeLeft);
+  }
+
+  function qsTimeout() {
+    if(qsState.answering) return;
+    qsState.answering = true; qsState.streak = 0;
+    const dot=document.getElementById(`qs-dot-${qsState.q}`);
+    if(dot){dot.style.background='#6b1a1a';dot.dataset.result='#6b1a1a';}
+    document.getElementById('qs-btn-yes').disabled = true;
+    document.getElementById('qs-btn-no').disabled = true;
+    const c=qsState.cases[qsState.q];
+    qsShowExpl('timeout','⏱','Čas vypršel — '+c.explanation, c.judikat);
+    setTimeout(qsNext, 2500);
+  }
+
+  window.qsAnswer = function(isGuilty) {
+    if(qsState.answering) return;
+    qsState.answering = true;
+    clearInterval(qsState.timer);
+    const c=qsState.cases[qsState.q];
+    const correct=isGuilty===c.guilty;
+    const dot=document.getElementById(`qs-dot-${qsState.q}`);
+    document.getElementById('qs-btn-yes').disabled = true;
+    document.getElementById('qs-btn-no').disabled = true;
+    if(correct){
+      const bonus=Math.ceil(qsState.timeLeft);
+      qsState.score+=10+bonus; qsState.correct++; qsState.streak++;
+      if(dot){dot.style.background='#1a6b35';dot.dataset.result='#1a6b35';}
+      qsShowExpl('correct','✓',c.explanation+(qsState.streak>=3?` — ${qsState.streak}× série!`:''),c.judikat);
+    } else {
+      qsState.wrong++; qsState.streak=0;
+      if(dot){dot.style.background='#6b1a1a';dot.dataset.result='#6b1a1a';}
+      qsShowExpl('wrong','✕',c.explanation,c.judikat);
+    }
+    document.getElementById('qs-score').textContent=qsState.score;
+    setTimeout(qsNext, 2200);
+  };
+
+  function qsShowExpl(type, icon, text, judikat) {
+    const el=document.getElementById('qs-explanation');
+    el.style.display='block';
+    el.style.background=type==='correct'?'rgba(26,74,46,.15)':type==='wrong'?'rgba(139,26,26,.15)':'rgba(60,50,10,.15)';
+    el.style.borderTop=type==='correct'?'1px solid #1a3a25':type==='wrong'?'1px solid #3a1a1a':'1px solid #2a2a1a';
+    let html=text;
+    if(judikat) html+=` <a href="${judikat}" target="_blank" style="color:var(--blue);text-decoration:none;font-size:11px;font-weight:600;margin-left:6px">→ Zdroj</a>`;
+    document.getElementById('qs-expl-icon').textContent=icon;
+    document.getElementById('qs-expl-text').innerHTML=html;
+  }
+
+  function qsNext() { qsState.q++; if(qsState.q>=15) qsEnd(); else qsShowCase(); }
+
+  function qsEnd() {
+    clearInterval(qsState.timer);
+    document.getElementById('qs-game').classList.add('hidden');
+    const pct=qsState.correct/15;
+    let icon,title,verdict;
+    if(pct>=0.9){icon='🏛';title='VÝBORNÝ SOUDCE';verdict='Vaše znalost práva je vynikající. Česká republika je v bezpečných rukou.';}
+    else if(pct>=0.7){icon='⚖';title='DOBRÝ SOUDCE';verdict='Solidní výsledek. S trochou praxe budete neomylní.';}
+    else if(pct>=0.5){icon='📋';title='PRŮMĚRNÝ VÝSLEDEK';verdict='Doporučujeme prostudovat Trestní zákoník — zejména hranice škod.';}
+    else{icon='🔴';title='NÁVRH ZAMÍTNUT';verdict='Váš návrh na jmenování soudcem byl zamítnut. Opakujte zkoušku.';}
+    document.getElementById('qs-end-icon').textContent=icon;
+    document.getElementById('qs-end-title').textContent=title;
+    document.getElementById('qs-end-score').textContent=qsState.score;
+    document.getElementById('qs-end-correct').textContent=qsState.correct;
+    doc
