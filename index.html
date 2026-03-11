@@ -280,7 +280,6 @@
         </select>
       </div>
       <button class="app-btn" id="hj-btn" onclick="hjSearch()">Vyhledat →</button>
-      <button class="app-btn" id="hj-debug-btn" onclick="hjDebug()" style="background:#555;font-size:10px;padding:11px 14px" title="Zobraz raw data prvního jednání">RAW</button>
     </div>
     <div class="app-status" id="hj-status"></div>
     <div class="app-results" id="hj-results">
@@ -655,10 +654,22 @@
         html += '</div>';
       }
 
-      const summary = `<div class="app-summary">Celkem ${totalHearings} jednání za ${days} dní</div>`;
+      // DEBUG - show all fields of first hearing
+      let debugHtml = '';
+      const allUdalosti = Object.values(byDate).flat();
+      if (allUdalosti.length > 0) {
+        const u = allUdalosti[0];
+        let rows = '';
+        for (const [k, v] of Object.entries(u)) {
+          rows += `<tr><td style="padding:4px 10px;font-size:11px;color:#888;font-weight:500;white-space:nowrap">${k}</td><td style="padding:4px 10px;font-size:11px;color:#333;word-break:break-all">${JSON.stringify(v)}</td></tr>`;
+        }
+        debugHtml = `<div style="margin-bottom:20px;border:1px solid #ffcc00;background:#fffdf0"><div style="padding:8px 14px;background:#ffcc00;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase">⚠ DEBUG — raw data prvního jednání (dočasné)</div><table style="width:100%;border-collapse:collapse">${rows}</table></div>`;
+      }
+
+      const summary = \`<div class="app-summary">Celkem \${totalHearings} jednání za \${days} dní</div>\`;
       resultsEl.innerHTML = totalHearings === 0
         ? '<div class="app-empty">Žádná jednání nenalezena.</div>'
-        : summary + html;
+        : debugHtml + summary + html;
 
     } catch(e) {
       resultsEl.innerHTML = `<div class="app-error">Nepodařilo se načíst data.<br><small>${e.message}</small></div>`;
