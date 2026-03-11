@@ -292,6 +292,7 @@
   <span>© 2026 Otakar Vaněk</span>
   <span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0c63786d676d7e227a6d626967674c6b616d6560226f6361">[email&#160;protected]</a></span>
   <span>Data: infosoud.gov.cz</span>
+  <span style="color:#bbb;font-size:9px" title="Čas posledního buildu">⟳ build 11.03.2026 13:57</span>
 </footer>
 </div><!-- /page-main -->
 
@@ -434,7 +435,6 @@
 
     statusEl.innerHTML = '<div class="app-status-loading">Načítám jednací síně...</div>';
     btn.disabled = true;
-    document.getElementById('hj-debug-btn').disabled = true;
 
     try {
       const res = await fetch(`${API}/organizace/lovkod/jednaci-sin?idOrganizace=${courtId}`);
@@ -480,7 +480,6 @@
       statusEl.innerHTML = '<div class="app-status-error">Chyba načítání síní</div>';
     } finally {
       btn.disabled = false;
-      document.getElementById('hj-debug-btn').disabled = false;
     }
   };
 
@@ -676,7 +675,6 @@
     } finally {
       btn.disabled = false;
       btn.textContent = 'Vyhledat →';
-      document.getElementById('hj-debug-btn').disabled = false;
     }
   };
 
