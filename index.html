@@ -666,7 +666,7 @@
         debugHtml = `<div style="margin-bottom:20px;border:1px solid #ffcc00;background:#fffdf0"><div style="padding:8px 14px;background:#ffcc00;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase">⚠ DEBUG — raw data prvního jednání (dočasné)</div><table style="width:100%;border-collapse:collapse">${rows}</table></div>`;
       }
 
-      const summary = \`<div class="app-summary">Celkem \${totalHearings} jednání za \${days} dní</div>\`;
+      const summary = `<div class="app-summary">Celkem ${totalHearings} jednání za ${days} dní</div>`;
       resultsEl.innerHTML = totalHearings === 0
         ? '<div class="app-empty">Žádná jednání nenalezena.</div>'
         : debugHtml + summary + html;
